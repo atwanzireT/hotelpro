@@ -1,0 +1,337 @@
+{% load humanize %}
+
+<!-- Dashboard Analytics -->
+<div class="analytics-container mb-4">
+    <!-- Header Section -->
+    <div class="d-flex align-items-center justify-content-between mb-4">
+        <div>
+            <h4 class="fw-bold m-0 text-dark">Today's Analytics</h4>
+            <p class="text-muted mb-0">Real-time business insights at a glance</p>
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-light border dropdown-toggle shadow-sm" type="button" id="timeRangeDropdown" data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-calendar3 me-2"></i>
+                Today
+            </button>
+            <ul class="dropdown-menu shadow border-0 rounded-3" aria-labelledby="timeRangeDropdown">
+                <li><a class="dropdown-item active" href="#">Today</a></li>
+                <li><a class="dropdown-item" href="#">Yesterday</a></li>
+                <li><a class="dropdown-item" href="#">This Week</a></li>
+                <li><a class="dropdown-item" href="#">This Month</a></li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Key Metrics Row -->
+    <div class="row g-4 mb-4">
+        <!-- Total Reservations -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-primary bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="bi bi-people-fill text-primary fs-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-0 small fw-medium">Total Reservations</p>
+                            <h2 class="fw-bold mb-0 text-primary">{{reservationCount}}</h2>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center text-success">
+                        <i class="bi bi-graph-up-arrow me-2 small"></i>
+                        <small class="fw-medium">All time records</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Reservations -->
+        <div class="col-xl-4 col-md-6">
+            <div class="card h-100 border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-success bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="bi bi-clipboard2-check-fill text-success fs-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-0 small fw-medium">Today's Reservations</p>
+                            <h2 class="fw-bold mb-0 text-success">{{ reservationTodayCount }}</h2>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center text-info">
+                        <i class="bi bi-clock-history me-2 small"></i>
+                        <small class="fw-medium">Last 24 hours</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Today's Revenue -->
+        <div class="col-xl-4 col-md-12">
+            <div class="card h-100 border-0 shadow-sm rounded-3">
+                <div class="card-body p-4">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="bg-warning bg-opacity-10 p-3 rounded-circle me-3">
+                            <i class="bi bi-cash-stack text-warning fs-4"></i>
+                        </div>
+                        <div>
+                            <p class="text-muted mb-0 small fw-medium">Today's Room Collection</p>
+                            <h2 class="fw-bold mb-0 text-warning">UGX {{ today_reservetotal_amount|intcomma }}</h2>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center text-warning">
+                        <i class="bi bi-currency-exchange me-2 small"></i>
+                        <small class="fw-medium">Daily earnings</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Secondary Metrics Row -->
+    <div class="row g-4 mb-4">
+        <!-- Most Ordered Items -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-3">
+                    <h5 class="fw-bold mb-1 d-flex align-items-center">
+                        <i class="bi bi-cup-hot-fill text-primary me-2"></i>
+                        Most Ordered Items Today
+                    </h5>
+                    <p class="text-muted small mb-0">Popular menu selections</p>
+                </div>
+                <div class="card-body pt-0 px-4 pb-4">
+                    {% if most_ordered_items %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                {% for item in most_ordered_items %}
+                                <tr class="border-bottom">
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-primary bg-opacity-10 p-2 rounded me-3">
+                                                <i class="bi bi-egg-fried text-primary"></i>
+                                            </div>
+                                            <span class="fw-medium">{{ item.menu_item__name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end py-3">
+                                        <span class="badge bg-primary rounded-pill px-3 py-2">{{ item.total_quantity }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-cup text-muted fs-1 mb-3"></i>
+                        <p class="text-muted mb-0">No orders yet today</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Waiter Summary -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-3">
+                    <h5 class="fw-bold mb-1 d-flex align-items-center">
+                        <i class="bi bi-person-badge-fill text-success me-2"></i>
+                        Waiter Performance
+                    </h5>
+                    <p class="text-muted small mb-0">Service staff metrics</p>
+                </div>
+                <div class="card-body pt-0 px-4 pb-4">
+                    {% if waiter_summary %}
+                    <div class="table-responsive">
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                {% for waiter in waiter_summary %}
+                                <tr class="border-bottom">
+                                    <td class="py-3">
+                                        <div class="d-flex align-items-center">
+                                            <div class="bg-success bg-opacity-10 p-2 rounded me-3">
+                                                <i class="bi bi-person-check-fill text-success"></i>
+                                            </div>
+                                            <span class="fw-medium">{{ waiter.waiter_name }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="text-end py-3">
+                                        <span class="badge bg-success rounded-pill px-3 py-2">{{ waiter.transaction_count }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-person-x text-muted fs-1 mb-3"></i>
+                        <p class="text-muted mb-0">No waiter data available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Customer Analytics Row -->
+    <div class="row g-4">
+        <!-- Top Customer Today -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-3">
+                    <h5 class="fw-bold mb-1 d-flex align-items-center">
+                        <i class="bi bi-trophy-fill text-warning me-2"></i>
+                        Top Customer Today
+                    </h5>
+                    <p class="text-muted small mb-0">Highest spender today</p>
+                </div>
+                <div class="card-body pt-0 px-4 pb-4">
+                    {% if top_customer_order %}
+                    <div class="bg-light rounded-3 p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-warning bg-opacity-10 p-3 rounded-circle me-3">
+                                <i class="bi bi-person-heart text-warning fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">{{ top_customer_order.order__customer_name }}</h6>
+                                <small class="text-muted">Order #{{ top_customer_order.order__random_id }}</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Total Spent:</span>
+                            <span class="fw-bold text-warning fs-5">UGX {{ top_customer_order.total_order_value|intcomma }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-person-dash text-muted fs-1 mb-3"></i>
+                        <p class="text-muted mb-0">No customer data for today</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Top Customer Overall -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-3 h-100">
+                <div class="card-header bg-white border-bottom-0 pt-4 px-4 pb-3">
+                    <h5 class="fw-bold mb-1 d-flex align-items-center">
+                        <i class="bi bi-award-fill text-danger me-2"></i>
+                        Top Customer Overall
+                    </h5>
+                    <p class="text-muted small mb-0">Most loyal customer</p>
+                </div>
+                <div class="card-body pt-0 px-4 pb-4">
+                    {% if top_customer_overall %}
+                    <div class="bg-light rounded-3 p-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="bg-danger bg-opacity-10 p-3 rounded-circle me-3">
+                                <i class="bi bi-star-fill text-danger fs-4"></i>
+                            </div>
+                            <div>
+                                <h6 class="fw-bold mb-1">{{ top_customer_overall.order__customer_name }}</h6>
+                                <small class="text-muted">{{ top_customer_overall.order_count }} total orders</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="text-muted">Total Spent:</span>
+                            <span class="fw-bold text-danger fs-5">UGX {{ top_customer_overall.total_spent|intcomma }}</span>
+                        </div>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-5">
+                        <i class="bi bi-people text-muted fs-1 mb-3"></i>
+                        <p class="text-muted mb-0">No customer data available</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Base Styles */
+    .analytics-container {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* Card Styles */
+    .card {
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+    
+    .card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+    }
+    
+    /* Typography */
+    h4, h5, h6 {
+        letter-spacing: -0.01em;
+    }
+    
+    .text-muted {
+        color: #6c757d !important;
+    }
+    
+    /* Badges */
+    .badge {
+        font-weight: 500;
+        letter-spacing: 0.02em;
+    }
+    
+    /* Dropdown */
+    .dropdown-menu {
+        border: 1px solid rgba(0, 0, 0, 0.08);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .dropdown-item.active {
+        background-color: #f8f9fa;
+        color: #0d6efd;
+        font-weight: 500;
+    }
+    
+    /* Tables */
+    .table-borderless tbody tr:last-child {
+        border-bottom: none !important;
+    }
+    
+    /* Icons */
+    .bi {
+        vertical-align: middle;
+    }
+    
+    /* Responsive Adjustments */
+    @media (max-width: 768px) {
+        .card:hover {
+            transform: none;
+        }
+        
+        .card-body {
+            padding: 1.25rem !important;
+        }
+    }
+    
+    /* Animation */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .analytics-container > * {
+        animation: fadeIn 0.4s ease-out forwards;
+    }
+    
+    /* Delay animations for children */
+    .analytics-container > *:nth-child(1) { animation-delay: 0.1s; }
+    .analytics-container > *:nth-child(2) { animation-delay: 0.2s; }
+    .analytics-container > *:nth-child(3) { animation-delay: 0.3s; }
+</style>
